@@ -57,3 +57,10 @@ class RecipeDetail(RecipeSummary):
     instructions: str
     ingredients: list[RecipeIngredient]
     source_url: str | None = None
+
+
+class RecipeRecommendation(BaseModel):
+    recipe: RecipeSummary
+    available: list[RecipeIngredient]
+    missing: list[RecipeIngredient]
+    match_percent: int
