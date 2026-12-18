@@ -3,12 +3,14 @@ import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
 
 from app.api import catalog, favorites, pantry, recipes, recommendations, shopping, system
 from app.auth import RateLimiter
 from app.config import Settings
 from app.db import Database
 from app.services.mealdb import MealDB
+from app.web_routes import WEB_DIR, router as web_router
 
 
 logger = logging.getLogger("uvicorn.error")
@@ -50,4 +52,6 @@ def create_app(settings: Settings | None = None, mealdb: MealDB | None = None) -
     app.include_router(recipes.router)
     app.include_router(favorites.router)
     app.include_router(shopping.router)
+    app.include_router(web_router)
+    app.mount("/assets", StaticFiles(directory=WEB_DIR), name="assets")
     return app
