@@ -21,6 +21,24 @@ CREATE TABLE IF NOT EXISTS pantry_items (
     unit TEXT,
     UNIQUE(workspace_id, normalized)
 );
+
+CREATE TABLE IF NOT EXISTS recipes (
+    id INTEGER PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    instructions TEXT NOT NULL,
+    image TEXT,
+    category TEXT,
+    area TEXT
+);
+
+CREATE TABLE IF NOT EXISTS recipe_ingredients (
+    recipe_id INTEGER NOT NULL REFERENCES recipes(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    measure TEXT NOT NULL,
+    PRIMARY KEY(recipe_id, position)
+);
 """
 
 

@@ -1,6 +1,7 @@
 from typing import Annotated, Literal
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, Field, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, field_validator, model_validator
 
 
 IngredientName = Annotated[
@@ -64,3 +65,49 @@ class RecipeRecommendation(BaseModel):
     available: list[RecipeIngredient]
     missing: list[RecipeIngredient]
     match_percent: int
+
+
+RecipeTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=150)]
+Instructions = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=12000)]
+RecipeTag = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+ImageURL = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+
+
+def validate_image(value: str | None) -> str | None:
+    if value is None:
+        return None
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or not parsed.netloc:
+        raise ValueError("Дозволено лише HTTPS-адресу зображення")
+    return value
+
+
+class RecipeCreate(BaseModel):
+    title: RecipeTitle
+    instructions: Instructions
+    ingredients: Annotated[list[RecipeIngredient], Field(min_length=1, max_length=50)]
+    image: ImageURL | None = None
+    category: RecipeTag | None = None
+    area: RecipeTag | None = None
+
+    _check_image = field_validator("image")(validate_image)
+
+
+class RecipeUpdate(BaseModel):
+    title: RecipeTitle | None = None
+    instructions: Instructions | None = None
+    ingredients: Annotated[list[RecipeIngredient], Field(min_length=1, max_length=50)] | None = None
+    image: ImageURL | None = None
+    category: RecipeTag | None = None
+    area: RecipeTag | None = None
+
+    _check_image = field_validator("image")(validate_image)
+
+    @model_validator(mode="after")
+    def validate_patch(self):
+        if not self.model_fields_set:
+            raise ValueError("Вкажіть поле для оновлення")
+        for field in ("title", "instructions", "ingredients"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError("Назва, інгредієнти та інструкції обов’язкові")
+        return self
