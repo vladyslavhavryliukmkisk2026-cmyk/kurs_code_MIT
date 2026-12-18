@@ -1,0 +1,19 @@
+[Unit]
+Description=CookMate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/cookmate
+EnvironmentFile=/etc/cookmate/cookmate.env
+ExecStart=/opt/cookmate/.venv/bin/uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8001 --root-path /cookmate --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
