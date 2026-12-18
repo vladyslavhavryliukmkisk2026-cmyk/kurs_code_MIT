@@ -39,6 +39,30 @@ CREATE TABLE IF NOT EXISTS recipe_ingredients (
     measure TEXT NOT NULL,
     PRIMARY KEY(recipe_id, position)
 );
+
+CREATE TABLE IF NOT EXISTS favorites (
+    id INTEGER PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    source TEXT NOT NULL CHECK(source IN ('external', 'own')),
+    recipe_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    image TEXT,
+    category TEXT,
+    area TEXT,
+    UNIQUE(workspace_id, source, recipe_id)
+);
+
+CREATE TABLE IF NOT EXISTS shopping_items (
+    id INTEGER PRIMARY KEY,
+    workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+    ingredient TEXT NOT NULL,
+    normalized TEXT NOT NULL,
+    quantity REAL CHECK(quantity IS NULL OR quantity > 0),
+    unit TEXT,
+    measure TEXT,
+    purchased INTEGER NOT NULL DEFAULT 0 CHECK(purchased IN (0, 1)),
+    UNIQUE(workspace_id, normalized)
+);
 """
 
 

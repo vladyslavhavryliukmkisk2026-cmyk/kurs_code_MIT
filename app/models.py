@@ -111,3 +111,41 @@ class RecipeUpdate(BaseModel):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError("Назва, інгредієнти та інструкції обов’язкові")
         return self
+
+
+class RecipeReference(BaseModel):
+    source: RecipeSource
+    recipe_id: Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,11}$")]
+
+
+class FavoriteItem(BaseModel):
+    id: int
+    recipe: RecipeSummary
+
+
+Measure = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+
+
+class ShoppingCreate(PantryCreate):
+    measure: Measure | None = None
+
+
+class ShoppingUpdate(PantryUpdate):
+    measure: Measure | None = None
+    purchased: bool | None = None
+
+    @model_validator(mode="after")
+    def validate_purchase(self):
+        if "purchased" in self.model_fields_set and self.purchased is None:
+            raise ValueError("Вкажіть, чи придбано продукт")
+        return self
+
+
+class ShoppingItem(ShoppingCreate):
+    id: int
+    purchased: bool
+
+
+class ShoppingFromRecipe(BaseModel):
+    added: list[ShoppingItem]
+    skipped: list[str]

@@ -53,6 +53,11 @@ def update_recipe(recipe_id: RecipeId, payload: RecipeUpdate, workspace: Workspa
             (recipe.title, recipe.instructions, recipe.image, recipe.category, recipe.area,
              recipe_id, workspace),
         )
+        conn.execute(
+            "UPDATE favorites SET title = ?, image = ?, category = ?, area = ? "
+            "WHERE workspace_id = ? AND source = 'own' AND recipe_id = ?",
+            (recipe.title, recipe.image, recipe.category, recipe.area, workspace, str(recipe_id)),
+        )
         if "ingredients" in payload.model_fields_set:
             replace_ingredients(conn, recipe_id, recipe.ingredients)
         return own_detail(conn, workspace, recipe_id)
@@ -62,6 +67,10 @@ def update_recipe(recipe_id: RecipeId, payload: RecipeUpdate, workspace: Workspa
 def delete_recipe(recipe_id: RecipeId, workspace: Workspace, db: DB):
     with db.connection(write=True) as conn:
         own_detail(conn, workspace, recipe_id)
+        conn.execute(
+            "DELETE FROM favorites WHERE workspace_id = ? AND source = 'own' AND recipe_id = ?",
+            (workspace, str(recipe_id)),
+        )
         conn.execute(
             "DELETE FROM recipes WHERE id = ? AND workspace_id = ?", (recipe_id, workspace)
         )

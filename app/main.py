@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from app.api import catalog, pantry, recipes, recommendations, system
+from app.api import catalog, favorites, pantry, recipes, recommendations, shopping, system
 from app.auth import RateLimiter
 from app.config import Settings
 from app.db import Database
@@ -48,4 +48,6 @@ def create_app(settings: Settings | None = None, mealdb: MealDB | None = None) -
     app.include_router(catalog.router)
     app.include_router(recommendations.router)
     app.include_router(recipes.router)
+    app.include_router(favorites.router)
+    app.include_router(shopping.router)
     return app
