@@ -3,11 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CookMate</title>
+  <meta name="theme-color" content="#ffffff">
+  <title>CookMate — рецепти з ваших продуктів</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>CookMate</h1>
-  </main>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="CookMate"><span class="brand-icon">C</span><span>Cook<span class="brand-accent">Mate</span></span></a>
+      <nav class="nav" aria-label="Розділи">
+        <button class="nav-item active" data-view="discover" aria-current="page"><span class="nav-dot"></span>Рецепти</button>
+        <button class="nav-item" data-view="pantry"><span class="nav-dot"></span>Мої продукти</button>
+        <button class="nav-item" data-view="recipes"><span class="nav-dot"></span>Власні рецепти</button>
+        <button class="nav-item" data-view="favorites"><span class="nav-dot"></span>Обране</button>
+        <button class="nav-item" data-view="shopping"><span class="nav-dot"></span>Список покупок <span id="shopping-count" class="nav-count" hidden></span></button>
+      </nav>
+      <div class="sidebar-footer"><a href="docs">Документація API ↗</a><p>Рецепти та фото — <a href="https://www.themealdb.com/" target="_blank" rel="noopener noreferrer">TheMealDB</a></p></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <p class="workspace"><span class="status-dot"></span> Гостьовий простір</p>
+        <button class="button outline compact" data-go="pantry">Мої продукти <span id="pantry-count">0</span></button>
+      </header>
+      <section class="view" id="view-discover">
+        <div class="page-heading">
+          <div><h1>Що приготуємо сьогодні?</h1><p class="subtitle">Знайдіть рецепт або підберіть страву з того, що є вдома.</p></div>
+        </div>
+        <section class="recommend-panel" aria-labelledby="recommend-heading">
+          <div class="recommend-copy"><h2 id="recommend-heading">Підбір за продуктами</h2><p id="recommend-help">Додайте продукти, які маєте вдома, щоб знайти відповідні рецепти.</p></div>
+          <form id="recommend-form" class="recommend-form" hidden>
+            <label class="sr-only" for="recommend-ingredient">Основний продукт</label>
+            <select id="recommend-ingredient"></select><button class="button primary" type="submit">Підібрати страви</button>
+          </form>
+          <button class="button primary" id="recommend-add" data-go="pantry">Додати продукти</button>
+        </section>
+        <section id="recommend-results" class="result-section" hidden>
+          <div class="section-heading"><h2>Вам підійдуть</h2><span class="hint">За наявністю інгредієнтів</span></div><div id="recommend-grid" class="cards"></div>
+        </section>
+        <section class="catalog-section">
+          <div class="section-heading"><h2>Каталог рецептів</h2><span id="catalog-meta" class="hint"></span></div>
+          <form id="search-form" class="search-bar">
+            <div class="search-input-wrap"><span aria-hidden="true" class="search-icon"></span><input id="search-input" type="search" placeholder="Пошук страв англійською…" maxlength="100" required aria-label="Пошук рецептів"></div>
+            <select id="search-mode" aria-label="Тип пошуку"><option value="name">За назвою</option><option value="ingredient">За інгредієнтом</option></select><button class="button primary" type="submit">Знайти</button>
+          </form>
+          <div class="quick-filters" aria-label="Швидкий пошук">
+            <button class="chip active" data-search="Chicken">Курка</button><button class="chip" data-search="Pasta">Паста</button><button class="chip" data-search="Salad">Салати</button><button class="chip" data-search="Soup">Супи</button><button class="chip" data-search="Cake">Десерти</button>
+          </div>
+          <div class="cards" id="catalog-grid"></div><button class="button outline more" id="load-more" hidden>Показати більше</button>
+        </section>
+      </section>
+      <section class="view" id="view-pantry" hidden>
+        <div class="page-heading"><div><h1>Мої продукти</h1><p class="subtitle">Додайте те, що маєте вдома, для точнішого підбору страв.</p></div></div>
+        <form id="pantry-form" class="editable-form">
+          <div class="field grow"><label for="pantry-name">Продукт</label><input id="pantry-name" list="ingredient-options" maxlength="100" placeholder="Наприклад, Tomato" required></div>
+          <div class="field small"><label for="pantry-quantity">Кількість</label><input id="pantry-quantity" type="number" min="0.001" step="any" placeholder="2"></div>
+          <div class="field small"><label for="pantry-unit">Одиниця</label><input id="pantry-unit" list="units" maxlength="40" placeholder="шт"></div>
+          <button id="pantry-submit" class="button primary" type="submit">Додати</button><button id="pantry-cancel" class="button outline" type="button" hidden>Скасувати</button>
+        </form>
+        <div id="pantry-list" class="entries"></div><button class="button primary" data-go="discover">Підібрати рецепт</button>
+      </section>
+      <section class="view" id="view-recipes" hidden>
+        <div class="page-heading"><div><h1>Власні рецепти</h1><p class="subtitle">Зберігайте улюблені домашні страви та їхні інгредієнти.</p></div><button class="button primary" id="new-recipe">Створити рецепт</button></div>
+        <div id="own-grid" class="cards"></div>
+      </section>
+      <section class="view" id="view-favorites" hidden>
+        <div class="page-heading"><div><h1>Обране</h1><p class="subtitle">Рецепти, які ви хочете приготувати.</p></div></div>
+        <div id="favorites-grid" class="cards"></div>
+      </section>
+      <section class="view" id="view-shopping" hidden>
+        <div class="page-heading"><div><h1>Список покупок</h1><p class="subtitle">Додавайте продукти вручну або з рецепта та відмічайте придбане.</p></div></div>
+        <form id="shopping-form" class="editable-form">
+          <div class="field grow"><label for="shopping-name">Продукт</label><input id="shopping-name" list="ingredient-options" maxlength="100" placeholder="Назва продукту" required></div>
+          <div class="field small"><label for="shopping-quantity">Кількість</label><input id="shopping-quantity" type="number" min="0.001" step="any" placeholder="1"></div>
+          <div class="field small"><label for="shopping-unit">Одиниця</label><input id="shopping-unit" list="units" maxlength="40" placeholder="шт"></div>
+          <button id="shopping-submit" class="button primary" type="submit">Додати</button><button id="shopping-cancel" class="button outline" type="button" hidden>Скасувати</button>
+        </form>
+        <div id="shopping-list" class="entries"></div>
+      </section>
+    </main>
+  </div>
+  <datalist id="ingredient-options"></datalist>
+  <datalist id="units"><option value="шт"><option value="г"><option value="кг"><option value="мл"><option value="л"><option value="ст. л."></datalist>
+  <dialog id="recipe-dialog" class="dialog" aria-label="Рецепт">
+    <div class="dialog-top"><span id="detail-source" class="hint"></span><button class="icon-button close" data-close="recipe-dialog" aria-label="Закрити">×</button></div><div id="detail-content"></div>
+  </dialog>
+  <dialog id="editor-dialog" class="dialog editor-dialog" aria-labelledby="editor-title">
+    <div class="dialog-top"><h2 id="editor-title">Новий рецепт</h2><button class="icon-button close" data-close="editor-dialog" aria-label="Закрити">×</button></div>
+    <form id="recipe-form">
+      <div class="field"><label for="recipe-title">Назва</label><input id="recipe-title" maxlength="150" required></div>
+      <div class="form-row">
+        <div class="field grow"><label for="recipe-category">Категорія</label><input id="recipe-category" maxlength="80" placeholder="Наприклад, Салати"></div>
+        <div class="field grow"><label for="recipe-area">Кухня</label><input id="recipe-area" maxlength="80" placeholder="Наприклад, Українська"></div>
+      </div>
+      <div class="field"><label for="recipe-image">Посилання на фото (необов’язково)</label><input id="recipe-image" type="url" maxlength="2000" placeholder="https://…"></div>
+      <div class="field"><label for="recipe-instructions">Приготування</label><textarea id="recipe-instructions" rows="5" maxlength="12000" required></textarea></div>
+      <h3>Інгредієнти</h3><div id="ingredient-rows"></div>
+      <button type="button" id="add-ingredient-row" class="button outline">+ Додати інгредієнт</button>
+      <div class="dialog-actions"><button class="button primary" type="submit">Зберегти рецепт</button><button class="button outline" data-close="editor-dialog" type="button">Скасувати</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
